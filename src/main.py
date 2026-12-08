@@ -12,23 +12,14 @@ AFIB_THRESHOLD = 0.45              # chosen from our two recordings only (an ind
 FILES = ["Data1.txt", "Data2.txt"]
 LENGTHS = {"Data1.txt": 4170, "Data2.txt": 5000}
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(HERE, "src"))
 from processing import load_ecg, process_ecg    # Person A
-from autocorr import autocorr, heart_rate       # Person B
+from autocorr import autocorr, heart_rate, plot_autocorr    # Person B
 from afib import afib_measure                   # Person C
 
 
-def plot_A(ax, A, m_star, title):
-    """Plot the normalized autocorrelation and mark the heart-rate peak."""
-    An = A / A[0]
-    ax.plot(np.arange(len(An)), An, linewidth=1)
-    ax.plot(m_star, An[m_star], "ro", label=f"peak at m* = {m_star} ({m_star / FS:.2f} s)")
-    ax.set_xlabel("lag m (samples)")
-    ax.set_ylabel("A(m) / A(0)")
-    ax.set_title(title)
-    ax.legend()
-    ax.grid(True, alpha=0.3)
+
 
 
 def main():
@@ -63,10 +54,13 @@ def main():
     fig1.savefig("figures/fig1_data1_processed.png", dpi=200)
 
     #  Figures 2 and 3: autocorrelation of each file 
+    # Figures 2 and 3: autocorrelation of each file
     for i, path in enumerate(FILES, start=2):
         z, A, m_star = data[path]
         fig, ax = plt.subplots(figsize=(10, 3.5))
-        plot_A(ax, A, m_star, f"Figure {i}: autocorrelation of {path}")
+
+        plot_autocorr(A, FS, f"Figure {i}: autocorrelation of {path}", ax)
+
         fig.tight_layout()
         fig.savefig(f"figures/fig{i}_{path.replace('.txt', '').lower()}_autocorr.png", dpi=200)
 
@@ -74,7 +68,7 @@ def main():
     fig4, axes = plt.subplots(1, 2, figsize=(14, 4), sharey=True)
     for ax, r in zip(axes, results):
         path, hr, m_star, score, label = r
-        plot_A(ax, data[path][1], m_star, f"{path}: score {score:.2f} ({label})")
+        plot_autocorr(data[path][1], FS, f"{path}: score {score:.2f} ({label})", ax)
     fig4.suptitle("Normal (Data1) vs AFib (Data2) autocorrelation")
     fig4.tight_layout()
     fig4.savefig("figures/fig4_comparison.png", dpi=200)
