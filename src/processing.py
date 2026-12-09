@@ -1,8 +1,7 @@
 import numpy as np
 
-FS = 512          # sampling rate of both data files (Hz)
-WIN = 31          # moving-average length (samples, about 60 ms at 512 Hz)
-
+FS = 512       
+WIN = 31          # moving-average length 
 
 def load_ecg(path, expected_len=None):
     """Read an ECG text file (one number per line) into a 1-D float array.
@@ -28,7 +27,7 @@ def load_ecg(path, expected_len=None):
 
 
 def derivative(x, fs=None):
-    """5-point derivative from slide 10 (centered, non-causal).
+    """5-point derivative 
 
         y(n) = (1/8T) [ -x(n-2) - 2x(n-1) + 2x(n+1) + x(n+2) ]
 
@@ -49,9 +48,7 @@ def derivative(x, fs=None):
     avoids the artificial step that zero padding would create when the signal
     does not start at 0.  Both ends are far from the beats we analyse.
 
-    Returns
-    -------
-    y : 1-D array, same length as x.
+    y is a 1D array that has the same length as x. 
     """
     x = np.asarray(x, dtype=float)
     xp = np.pad(x, 2, mode="edge")
@@ -64,7 +61,7 @@ def derivative(x, fs=None):
 
 
 def square(y):
-    """Slide 11: s(n) = y(n)^2 (all values >= 0, large slopes amplified)."""
+    """ s(n) = y(n)^2 (all values >= 0, large slopes amplified)."""
     y = np.asarray(y, dtype=float)
     return y * y
 
@@ -85,16 +82,14 @@ def moving_average(s, N=WIN):
 
 
 def process_ecg(x, win=WIN):
-    """Steps 1 to 3: derivative -> square -> moving average.
+    """ derivative -> square -> moving average.
 
-    Parameters
-    ----------
-    x : 1-D array, raw ECG
-    win : int, moving-average length (31 for the project)
+    Parameters: (x : 1-D array, raw ECG, win : int, moving-average length (31))
+    
 
-    Returns
-    -------
-    z : 1-D array, same length as x, all values >= 0
+    
+    
+    z is 1-D array, same length as x, all values >= 0
     """
     return moving_average(square(derivative(x)), win)
 
